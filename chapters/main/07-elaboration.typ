@@ -3,13 +3,13 @@
 
 The elaborator is the component in charge of turning the user facing `Syntax` into something with which the rest of the compiler can work. Most of the time, this means translating `Syntax` into `Expr`s but there are also other use cases such as `#check` or `#eval`. Hence the elaborator is quite a large piece of code, it lives #link("https://github.com/leanprover/lean4/blob/master/src/Lean/Elab")[here].
 
-= Command elaboration <command-elaboration>
+= 7.1. Command elaboration <command-elaboration>
 
 A command is the highest level of `Syntax`, a Lean file is made up of a list of commands. The most commonly used commands are declarations, for example: - `def` - `inductive` - `structure`
 
 but there are also other ones, most notably `#check`, `#eval` and friends. All commands live in the `command` syntax category so in order to declare custom commands, their syntax has to be registered in that category.
 
-== Giving meaning to commands <giving-meaning-to-commands>
+== 7.1.1. Giving meaning to commands <giving-meaning-to-commands>
 
 The next step is giving some semantics to the syntax. With commands, this is done by registering a so called command elaborator.
 
@@ -17,13 +17,13 @@ Command elaborators have type `CommandElab` which is an alias for: `Syntax → C
 
 Furthermore there are a bunch of other `Monad` extensions that are supported by `CommandElabM`: - `MonadRef` and `MonadQuotation` for `Syntax` quotations like in macros - `MonadOptions` to interact with the options framework - `MonadTrace` for debug trace information - TODO: There are a few others though I'm not sure whether they are relevant, see the instance in `Lean.Elab.Command`
 
-== Command elaboration <command-elaboration-1>
+== 7.1.2. Command elaboration <command-elaboration-1>
 
 Now that we understand the type of command elaborators let's take a brief look at how the elaboration process actually works: 1. Check whether any macros can be applied to the current `Syntax`. If there is a macro that does apply and does not throw an error the resulting `Syntax` is recursively elaborated as a command again. 2. If no macro can be applied, we search for all `CommandElab`s that have been registered for the `SyntaxKind` of the `Syntax` we are elaborating, using the `command_elab` attribute. 3. All of these `CommandElab` are then tried in order until one of them does not throw an `unsupportedSyntaxException`, Lean's way of indicating that the elaborator "feels responsible" for this specific `Syntax` construct. Note that it can still throw a regular error to indicate to the user that something is wrong. If no responsible elaborator is found, then the command elaboration is aborted with an `unexpected syntax` error message.
 
 As you can see the general idea behind the procedure is quite similar to ordinary macro expansion.
 
-== Making our own <making-our-own>
+== 7.1.3. Making our own <making-our-own>
 
 Now that we know both what a `CommandElab` is and how they are used, we can start looking into writing our own. The steps for this, as we learned above, are: 1. Declaring the syntax 2. Declaring the elaborator 3. Registering the elaborator as responsible for the syntax via the `command_elab` attribute.
 
@@ -93,7 +93,7 @@ This is actually extending the original `#check`
 #check Nat.add
 ```
 
-== Mini project <mini-project>
+== 7.1.4. Mini project <mini-project>
 
 As a final mini project for this section let's build a command elaborator that is actually useful. It will take a command and use the same mechanisms as `elabCommand` (the entry point for command elaboration) to tell us which macros or elaborators are relevant to the command we gave it.
 
@@ -132,13 +132,13 @@ elab "#findCElab " c:command : command => do
 
 TODO: Maybe we should also add a mini project that demonstrates a non \# style command aka a declaration, although nothing comes to mind right now. TODO: Define a `conjecture` declaration, similar to `lemma/theorem`, except that it is automatically sorried. The `sorry` could be a custom one, to reflect that the "conjecture" might be expected to be true.
 
-= Term elaboration <term-elaboration>
+= 7.2. Term elaboration <term-elaboration>
 
 A term is a `Syntax` object that represents some sort of `Expr`. Term elaborators are the ones that do the work for most of the code we write. Most notably they elaborate all the values of things like definitions, types (since these are also just `Expr`) etc.
 
 All terms live in the `term` syntax category (which we have seen in action in the macro chapter already). So, in order to declare custom terms, their syntax needs to be registered in that category.
 
-== Giving meaning to terms <giving-meaning-to-terms>
+== 7.2.1. Giving meaning to terms <giving-meaning-to-terms>
 
 As with command elaboration, the next step is giving some semantics to the syntax. With terms, this is done by registering a so called term elaborator.
 
@@ -146,7 +146,7 @@ Term elaborators have type `TermElab` which is an alias for: `Syntax → Option 
 
 `TermElabM` is basically an upgrade of `CommandElabM` in every regard: it supports all the capabilities we mentioned above, plus two more. The first one is quite simple: On top of running `IO` code it is also capable of running `MetaM` code, so `Expr`s can be constructed nicely. The second one is very specific to the term elaboration loop.
 
-== Term elaboration <term-elaboration-1>
+== 7.2.2. Term elaboration <term-elaboration-1>
 
 The basic idea of term elaboration is the same as command elaboration: expand macros and recurse or run term elaborators that have been registered for the `Syntax` via the `term_elab` attribute (they might in turn run term elaboration) until we are done. There is, however, one special action that a term elaborator can do during its execution.
 
@@ -190,7 +190,7 @@ trace: [Elab.postpone] .add : ?m.1 → ?m.2 → ?m.2
 
 In this case `.add` first postponed its execution, then got called again but didn't have enough information to finish elaboration and thus failed.
 
-== Making our own <making-our-own-1>
+== 7.2.3. Making our own <making-our-own-1>
 
 Adding new term elaborators works basically the same way as adding new command elaborators so we'll only take a very brief look:
 
@@ -212,7 +212,7 @@ elab "myterm_2" : term => do
 #guard myterm_2 == 2
 ```
 
-== Mini project <mini-project-1>
+== 7.2.4. Mini project <mini-project-1>
 
 As a final mini project for this chapter we will recreate one of the most commonly used Lean syntax sugars, the `⟨a,b,c⟩` notation as a short hand for single constructor types:
 
@@ -268,7 +268,7 @@ elab "⟨⟨" args:term,* "⟩⟩" : term <= t => do
   sorry
 ```
 
-= Exercises <exercises>
+= 7.3. Exercises <exercises>
 
 + Consider the following code. Rewrite `syntax` + `@[term_elab hi]... : TermElab` combination using just `elab`.
 

@@ -9,7 +9,7 @@ We are not going to define everything with the same encoding that the book does.
 
 This means that we will allow weirdnesses like `1 + true`! But it will simplify the encoding, the grammar and consequently the metaprogramming didactic.
 
-= Defining our AST <defining-our-ast>
+= 8.1. Defining our AST <defining-our-ast>
 
 We begin by defining our atomic literal value.
 
@@ -59,7 +59,7 @@ inductive IMPProgram
   | While  : IMPExpr → IMPProgram → IMPProgram
 ```
 
-= Elaborating literals <elaborating-literals>
+= 8.2. Elaborating literals <elaborating-literals>
 
 Now that we have our data types, let's elaborate terms of `Syntax` into terms of `Expr`. We begin by defining the syntax and an elaboration function for literals.
 
@@ -84,7 +84,7 @@ elab "test_elabIMPLit " l:imp_lit : term => elabIMPLit l
 #guard test_elabIMPLit false = IMPLit.bool Bool.false
 ```
 
-= Elaborating expressions <elaborating-expressions>
+= 8.3. Elaborating expressions <elaborating-expressions>
 
 In order to elaborate expressions, we also need a way to elaborate our unary and binary operators.
 
@@ -159,7 +159,7 @@ elab "test_elabIMPExpr " e:imp_expr : term => elabIMPExpr e
 #reduce test_elabIMPExpr 1 + true
 ```
 
-= Elaborating programs <elaborating-programs>
+= 8.4. Elaborating programs <elaborating-programs>
 
 And now we have everything we need to elaborate our IMP programs!
 

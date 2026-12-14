@@ -1,7 +1,7 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
 #show: book-page.with(title: "10. Lean4 Cheat-sheet", is-chapter: true)
 
-= Extracting information <extracting-information>
+= 10.1. Extracting information <extracting-information>
 
 - Extract the goal: `Lean.Elab.Tactic.getMainGoal`
 
@@ -26,7 +26,7 @@
 
   Use as `let expr_type ← Lean.Meta.inferType expr`
 
-= Playing around with expressions <playing-around-with-expressions>
+= 10.2. Playing around with expressions <playing-around-with-expressions>
 
 - Convert a declaration into an expression: `Lean.LocalDecl.toExpr`
 
@@ -36,11 +36,11 @@
 - Check whether two expressions are definitionally equal: `Lean.Meta.isDefEq ex1 ex2` when `ex1 ex2 : Lean.Expr` are in context. Returns a `Lean.MetaM Bool`
 - Close a goal: `Lean.Elab.Tactic.closeMainGoal expr` when `expr : Lean.Expr` is in context
 
-= Further commands <further-commands>
+= 10.3. Further commands <further-commands>
 
 - meta-sorry: `Lean.Elab.admitGoal goal`, when `goal : Lean.MVarId` is the current goal
 
-= Printing and errors <printing-and-errors>
+= 10.4. Printing and errors <printing-and-errors>
 
 - Print a "permanent" message in normal usage:
 

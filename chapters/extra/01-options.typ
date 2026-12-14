@@ -45,7 +45,7 @@ info: @HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) (@OfNat.ofNat Nat (nat_l
 
 If you want to know which options are available out of the Box right now you can simply write out the `set_option` command and move your cursor to where the name is written, it should give you a list of them as auto completion suggestions. The most useful group of options when you are debugging some meta thing is the `trace.` one.
 
-= Options in meta programming <options-in-meta-programming>
+= 11.1. Options in meta programming <options-in-meta-programming>
 
 Now that we know how to set options, let's take a look at how a meta program can get access to them. The most common way to do this is via the `MonadOptions` type class, an extension to `Monad` that provides a function `getOptions : m Options`. As of now, it is implemented by: - `CoreM` - `CommandElabM` - `LevelElabM` - all monads to which you can lift operations of one of the above (e.g. `MetaM` from `CoreM`)
 
@@ -66,7 +66,7 @@ set_option pp.explicit true in
 
 Note that the real implementation of getting `pp.explicit`, `Lean.getPPExplicit`, uses whether `pp.all` is set as a default value instead.
 
-= Making our own <making-our-own>
+= 11.2. Making our own <making-our-own>
 
 Declaring our own option is quite easy as well. The Lean compiler provides a macro `register_option` for this. Let's see it in action:
 

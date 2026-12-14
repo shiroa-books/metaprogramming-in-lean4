@@ -1,7 +1,7 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
 #show: book-page.with(title: "1. Introduction", is-chapter: true)
 
-= What's the goal of this book? <whats-the-goal-of-this-book>
+= 1.1. What's the goal of this book? <whats-the-goal-of-this-book>
 
 This book aims to build up enough knowledge about metaprogramming in Lean 4 so you can be comfortable enough to:
 
@@ -10,7 +10,7 @@ This book aims to build up enough knowledge about metaprogramming in Lean 4 so y
 
 We by no means intend to provide an exhaustive exploration\/explanation of the entire Lean 4 metaprogramming API. We also don't cover the topic of monadic programming in Lean 4. However, we hope that the examples provided will be simple enough for the reader to follow and comprehend without a super deep understanding of monadic programming. The book #link("https://lean-lang.org/functional_programming_in_lean/")[Functional Programming in Lean] is a highly recommended source on that subject.
 
-= Book structure <book-structure>
+= 1.2. Book structure <book-structure>
 
 The book is organized in a way to build up enough context for the chapters that cover DSLs and tactics. Backtracking the pre-requisites for each chapter, the dependency structure is as follows:
 
@@ -26,7 +26,7 @@ The rest of this chapter is a gentle introduction to what metaprogramming is, of
 
 Note: the code snippets aren't self-contained. They are supposed to be run\/read incrementally, starting from the beginning of each chapter.
 
-= What does it mean to be in meta? <what-does-it-mean-to-be-in-meta>
+= 1.3. What does it mean to be in meta? <what-does-it-mean-to-be-in-meta>
 
 When we write code in most programming languages such as Python, C, Java or Scala, we usually have to stick to a pre-defined syntax otherwise the compiler or the interpreter won't be able to figure out what we're trying to say. In Lean, that would be defining an inductive type, implementing a function, proving a theorem, etc. The compiler, then, has to parse the code, build an AST (abstract syntax tree) and elaborate its syntax nodes into terms that can be processed by the language kernel. We say that such activities performed by the compiler are done in the *meta-level*, which will be studied throughout the book. And we also say that the common usage of the language syntax is done in the *object-level*.
 
@@ -40,11 +40,11 @@ We don't usually need to define new commands or tactics "on the fly" in Lean, bu
 
 In Lean, however, we will frequently want to directly manipulate Lean's CST (Concrete Syntax Tree, Lean's `Syntax` type) and Lean's AST (Abstract Syntax Tree, Lean's `Expr` type) instead of using "normal Lean code", especially when we're writing tactics. So Lean metaprogramming is more challenging to master - a large chunk of this book is contributed to studying these types and how we can manipulate them.
 
-= Metaprogramming examples <metaprogramming-examples>
+= 1.4. Metaprogramming examples <metaprogramming-examples>
 
 Next, we introduce several examples of Lean metaprogramming, so that you start getting a taste for what metaprogramming in Lean is, and what it will enable you to achieve. These examples are meant as mere illustrations - do not worry if you don't understand the details for now.
 
-== Introducing notation (defining new syntax) <introducing-notation-defining-new-syntax>
+== 1.4.1. Introducing notation (defining new syntax) <introducing-notation-defining-new-syntax>
 
 Often one wants to introduce new notation, for example one more suitable for (a branch of) mathematics. For instance, in mathematics one would write the function adding `2` to a natural number as `x : Nat ↦ x + 2` or simply `x ↦ x + 2` if the domain can be inferred to be the natural numbers. The corresponding lean definitions `fun x : Nat => x + 2` and `fun x => x + 2` use `=>` which in mathematics means _implication_, so may be confusing to some.
 
@@ -64,7 +64,7 @@ macro x:ident " ↦ " y:term : term => do
 #guard (x ↦  x + 2) 2 = 4
 ```
 
-== Building a command <building-a-command>
+== 1.4.2. Building a command <building-a-command>
 
 Suppose we want to build a helper command `#assertType` which tells whether a given term is of a certain type. The usage will be:
 
@@ -110,7 +110,7 @@ We also add `synthesizeSyntheticMVarsNoPostponing`, which forces Lean to elabora
 
 If no error is thrown until now then the elaboration succeeded and we can use `logInfo` to output "success". If, instead, some error is caught, then we use `throwError` with the appropriate message.
 
-== Building a DSL and a syntax for it <building-a-dsl-and-a-syntax-for-it>
+== 1.4.3. Building a DSL and a syntax for it <building-a-dsl-and-a-syntax-for-it>
 
 Let's parse a classic grammar, the grammar of arithmetic expressions with addition, multiplication, naturals, and variables. We'll define an AST (Abstract Syntax Tree) to encode the data of our expressions, and use operators `+` and `*` to denote building an arithmetic AST. Here's the AST that we will be parsing:
 
@@ -164,7 +164,7 @@ set_option pp.fieldNotation false
 #check ⟪ ("x" + "y") * "z" ⟫ -- brackets
 ```
 
-== Writing our own tactic <writing-our-own-tactic>
+== 1.4.4. Writing our own tactic <writing-our-own-tactic>
 
 Let's create a tactic that adds a new hypothesis to the context with a given name and postpones the need for its proof to the very end. It's similar to the `suffices` tactic from Lean 3, except that we want to make sure that the new goal goes to the bottom of the goal list.
 

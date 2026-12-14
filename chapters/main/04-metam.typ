@@ -18,9 +18,9 @@ import Lean
 open Lean Lean.Expr Lean.Meta
 ```
 
-= Metavariables <metavariables>
+= 4.1. Metavariables <metavariables>
 
-== Overview <overview>
+== 4.1.1. Overview <overview>
 
 The 'Meta' in `MetaM` refers to metavariables, so we should talk about these first. Lean users do not usually interact much with metavariables -- at least not consciously -- but they are used all over the place in metaprograms. There are two ways to view them: as holes in an expression or as goals.
 
@@ -47,7 +47,7 @@ n m : Nat
 
 Here `?x` is another metavariable -- a hole in the target types of both goals, to be filled in later during the proof. The type of `?x` is `Nat` and its local context is `[n : Nat, m : Nat]`. Now, if we solve the first goal by reflexivity, then `?x` must be `n`, so we assign `?x := n`. Crucially, this also affects the second goal: it is "updated" (not really, as we will see) to have target `n = m`. The metavariable `?x` represents the same expression everywhere it occurs.
 
-== Tactic Communication via Metavariables <tactic-communication-via-metavariables>
+== 4.1.2. Tactic Communication via Metavariables <tactic-communication-via-metavariables>
 
 Tactics use metavariables to communicate the current goals. To see how, consider this simple (and slightly artificial) proof:
 
@@ -104,7 +104,7 @@ Exiting the `by` block, Lean constructs the final proof term by taking the assig
 
 The example also shows how the two views of metavariables -- as holes in an expression or as goals -- are related: the goals we get are holes in the final proof term.
 
-== Basic Operations <basic-operations>
+== 4.1.3. Basic Operations <basic-operations>
 
 Let us make these concepts concrete. When we operate in the `MetaM` monad, we have read-write access to a `MetavarContext` structure containing information about the currently declared metavariables. Each metavariable is identified by an `MVarId` (a unique `Name`). To create a new metavariable, we use `Lean.Meta.mkFreshExprMVar` with type
 
@@ -205,7 +205,7 @@ After assigning mvar3:
   printMVars
 ```
 
-== Local Contexts <local-contexts>
+== 4.1.4. Local Contexts <local-contexts>
 
 Consider the expression `e` which refers to the free variable with unique name `h`:
 
@@ -289,7 +289,7 @@ The `myAssumption` tactic contains three functions we have not seen before:
 - `Lean.Meta.isDefEq` checks whether two definitions are definitionally equal. See the Definitional Equality section.
 - `Lean.LocalDecl.toExpr` is a helper function which constructs the `fvar` expression corresponding to a local hypothesis.
 
-== Delayed Assignments <delayed-assignments>
+== 4.1.5. Delayed Assignments <delayed-assignments>
 
 The above discussion of metavariable assignment contains a lie by omission: there are actually two ways to assign a metavariable. We have seen the regular way; the other way is called a _delayed assignment_.
 
@@ -299,7 +299,7 @@ First, delayed assignments make `Lean.MVarId.isAssigned` and `getExprMVarAssignm
 
 Second, delayed assignments break an intuitive invariant. You may have assumed that any metavariable which remains in the output of `instantiateMVars` is unassigned, since the assigned metavariables have been substituted. But delayed metavariables can only be substituted once their assigned value contains no unassigned metavariables. So delayed-assigned metavariables can appear in an expression even after `instantiateMVars`.
 
-== Metavariable Depth <metavariable-depth>
+== 4.1.6. Metavariable Depth <metavariable-depth>
 
 Metavariable depth is also a niche feature, but one that is occasionally useful. Any metavariable has a _depth_ (a natural number), and a `MetavarContext` has a corresponding depth as well. Lean only assigns a metavariable if its depth is equal to the depth of the current `MetavarContext`. Newly created metavariables inherit the `MetavarContext`'s depth, so by default every metavariable is assignable.
 
@@ -312,11 +312,11 @@ This setup can be used when a tactic needs some temporary metavariables and also
 
 This pattern is encapsulated in `Lean.Meta.withNewMCtxDepth`.
 
-= Computation <computation>
+= 4.2. Computation <computation>
 
 Computation is a core concept of dependent type theory. The terms `2`, `Nat.succ 1` and `1 + 1` are all "the same" in the sense that they compute the same value. We call them _definitionally equal_. The problem with this, from a metaprogramming perspective, is that definitionally equal terms may be represented by entirely different expressions, but our users would usually expect that a tactic which works for `2` also works for `1 + 1`. So when we write our tactics, we must do additional work to ensure that definitionally equal terms are treated similarly.
 
-== Full Normalisation <full-normalisation>
+== 4.2.1. Full Normalisation <full-normalisation>
 
 The simplest thing we can do with computation is to bring a term into normal form. With some exceptions for numeric types, the normal form of a term `t` of type `T` is a sequence of applications of `T`'s constructors. E.g. the normal form of a list is a sequence of applications of `List.cons` and `List.nil`.
 
@@ -349,7 +349,7 @@ The `#reduce` command is essentially an application of `reduce`:
 #reduce someNumber
 ```
 
-== Transparency <transparency>
+== 4.2.2. Transparency <transparency>
 
 An ugly but important detail of Lean 4 metaprogramming is that any given expression does not have a single normal form. Rather, it has a normal form up to a given _transparency_.
 
@@ -455,7 +455,7 @@ The `#eval` commands illustrate that the same term, `reducibleDef`, can have dif
 
 Why all this ceremony? Essentially for performance: if we allowed normalisation to always unfold every constant, operations such as type class search would become prohibitively expensive. The tradeoff is that we must choose the appropriate transparency for each operation that involves normalisation.
 
-== Weak Head Normalisation <weak-head-normalisation>
+== 4.2.3. Weak Head Normalisation <weak-head-normalisation>
 
 Transparency addresses some of the performance issues with normalisation. But even more important is to recognise that for many purposes, we don't need to fully normalise terms at all. Suppose we are building a tactic that automatically splits hypotheses of the type `P ∧ Q`. We might want this tactic to recognise a hypothesis `h : X` if `X` reduces to `P ∧ Q`. But if `P` additionally reduces to `Y ∨ Z`, the specific `Y` and `Z` do not concern us. Reducing `P` would be unnecessary work.
 
@@ -595,7 +595,7 @@ def matchAndReducing₂ (e : Expr) : MetaM (Option (Expr × Expr × Expr)) := do
 
 This sort of deep matching up to computation could be automated. But until someone builds this automation, we have to figure out the necessary `whnf`s ourselves.
 
-== Definitional Equality <definitional-equality>
+== 4.2.4. Definitional Equality <definitional-equality>
 
 As mentioned, definitional equality is equality up to computation. Two expressions `t` and `s` are definitionally equal or _defeq_ (at the current transparency) if their normal forms (at the current transparency) are equal.
 
@@ -618,11 +618,11 @@ Whether `isDefEq` considers a metavariable assignable is determined by two facto
   - Synthetic: `isDefEq` may assign the metavariable, but avoids doing so if possible. For example, suppose `?n` is a natural metavariable and `?s` is a synthetic metavariable. When faced with the unification problem `?s =?= ?n`, `isDefEq` assigns `?n` rather than `?s`.
   - Synthetic opaque: `isDefEq` never assigns the metavariable.
 
-= Constructing Expressions <constructing-expressions>
+= 4.3. Constructing Expressions <constructing-expressions>
 
 In the previous chapter, we saw some primitive functions for building expressions: `Expr.app`, `Expr.const`, `mkAppN` and so on. There is nothing wrong with these functions, but the additional facilities of `MetaM` often provide more convenient ways.
 
-== Applications <applications>
+== 4.3.1. Applications <applications>
 
 When we write regular Lean code, Lean helpfully infers many implicit arguments and universe levels. If it did not, our code would look rather ugly:
 
@@ -692,7 +692,7 @@ info: Ord.compare.{0} Nat revOrd
 
 Like `mkAppM`, `mkAppOptM` has a primed variant `Lean.Meta.mkAppOptM'` which takes an `Expr` instead of a `Name` as the first argument. The file which contains `mkAppM` also contains various other helper functions, e.g. for making list literals or `sorry`s.
 
-== Lambdas and Foralls <lambdas-and-foralls>
+== 4.3.2. Lambdas and Foralls <lambdas-and-foralls>
 
 Another common task is to construct expressions involving `λ` or `∀` binders. Suppose we want to create the expression `λ (x : Nat), Nat.add x x`. One way is to write out the lambda directly:
 
@@ -785,7 +785,7 @@ set_option pp.fieldNotation false
 #reduce someProp Nat.succ
 ```
 
-== Deconstructing Expressions <deconstructing-expressions>
+== 4.3.3. Deconstructing Expressions <deconstructing-expressions>
 
 Just like we can construct expressions more easily in `MetaM`, we can also deconstruct them more easily. Particularly useful is a family of functions for deconstructing expressions which start with `λ` and `∀` binders.
 
@@ -853,7 +853,7 @@ example (h : α → β) (a : α) : β := by
   myApply a
 ```
 
-= Backtracking <backtracking>
+= 4.4. Backtracking <backtracking>
 
 Many tactics naturally require backtracking: the ability to go back to a previous state, as if the tactic had never been executed. A few examples:
 
@@ -915,7 +915,7 @@ Another `MonadBacktrack` gotcha is that `restoreState` does not backtrack the _e
 
 In the next chapter, we move towards the topic of elaboration, of which you've already seen several glimpses in this chapter. We start by discussing Lean's syntax system, which allows you to add custom syntactic constructs to the Lean parser.
 
-= Exercises <exercises>
+= 4.5. Exercises <exercises>
 
 + \[*Metavariables*\] Create a metavariable with type `Nat`, and assign to it value `3`. Notice that changing the type of the metavariable from `Nat` to, for example, `String`, doesn't raise any errors. That's why, as was mentioned, we must ensure the following.
 

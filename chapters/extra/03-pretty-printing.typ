@@ -7,7 +7,7 @@ The pretty printer is what Lean uses to present terms that have been elaborated 
 - the *#link("https://github.com/leanprover/lean4/blob/master/src/Lean/PrettyPrinter/Parenthesizer.lean")[parenthesizer]* responsible for adding parenthesis into the `Syntax` tree, where it thinks they would be useful
 - the *#link("https://github.com/leanprover/lean4/blob/master/src/Lean/PrettyPrinter/Formatter.lean")[formatter]* responsible for turning the parenthesized `Syntax` tree into a `Format` object that contains more pretty printing information like explicit whitespaces
 
-= Delaboration <delaboration>
+= 12.1. Delaboration <delaboration>
 
 As its name suggests, the delaborator is in a sense the opposite of the elaborator. The job of the delaborator is to take an `Expr` produced by the elaborator and turn it back into a `Syntax` which, if elaborated, should produce an `Expr` that behaves equally to the input one.
 
@@ -19,7 +19,7 @@ Delaborators have the type `Lean.PrettyPrinter.Delaborator.Delab`. This is an al
 - It can interact with `pp` options using functions like `whenPPOption`.
 - You can obtain the current subexpression using `SubExpr.getExpr`. There is also an entire API defined around this concept in the `SubExpr` module.
 
-== Making our own <making-our-own>
+== 12.1.1. Making our own <making-our-own>
 
 Like so many things in metaprogramming the elaborator is based on an attribute, in this case the `delab` one. `delab` expects a `Name` as an argument, this name has to start with the name of an `Expr` constructor, most commonly `const` or `app`. This constructor name is then followed by the name of the constant we want to delaborate. For example, if we want to delaborate a function `foo` in a special way we would use `app.foo`. Let's see this in action:
 
@@ -84,7 +84,7 @@ def delabfooFinal : Delab := do
 
 Can you extend `delabFooFinal` to also account for non full applications?
 
-= Unexpanders <unexpanders>
+= 12.2. Unexpanders <unexpanders>
 
 While delaborators are obviously quite powerful it is quite often not necessary to use them. If you look in the Lean compiler for `@[delab` or rather `@[builtin_delab` (a special version of the `delab` attribute for compiler use, we don't care about it), you will see there are quite few occurrences of it. This is because the majority of pretty printing is in fact done by so called unexpanders. Unlike delaborators they are of type `Lean.PrettyPrinter.Unexpander` which in turn is an alias for `Syntax → Lean.PrettyPrinter.UnexpandM Syntax`. As you can see, they are `Syntax` to `Syntax` translations, quite similar to macros, except that they are supposed to be the inverse of macros. The `UnexpandM` monad is quite a lot weaker than `DelabM` but it still has:
 
@@ -112,7 +112,7 @@ set_option pp.mvars false in
 
 For a few nice examples of unexpanders you can take a look at #link("https://github.com/leanprover/lean4/blob/master/src/Init/NotationExtra.lean")[NotationExtra]
 
-== Handling nested parentheses <handling-nested-parentheses>
+== 12.2.1. Handling nested parentheses <handling-nested-parentheses>
 
 Since the delaborator runs before the parenthesizer, the expression given to the unexpander lacks parentheses. This means that any pattern that has them will fail to match. For example, this unexpander fails:
 
@@ -145,7 +145,7 @@ def unexpRemoveId' : Unexpander
 #check removeId' (id 42)
 ```
 
-== Mini project <mini-project>
+== 12.2.2. Mini project <mini-project>
 
 As per usual, we will tackle a little mini project at the end of the chapter. This time we build our own unexpander for a mini programming language. Note that many ways to define syntax already have generation of the required pretty printer code built-in, e.g. `infix`, and `notation` (however not `macro_rules`). So, for easy syntax, you will never have to do this yourself.
 

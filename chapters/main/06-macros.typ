@@ -1,7 +1,7 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
 #show: book-page.with(title: "6. Macros", is-chapter: true)
 
-= What is a macro <what-is-a-macro>
+= 6.1. What is a macro <what-is-a-macro>
 
 Macros in Lean are `Syntax → MacroM Syntax` functions. `MacroM` is the macro monad which allows macros to have some static guarantees we will discuss in the next section, you can mostly ignore it for now.
 
@@ -56,7 +56,7 @@ def foo := true
 
 Without knowing exactly how this macro is implemented this behaviour will be very confusing to whoever might be debugging an issue based on this. The rule of thumb for when to use a macro vs. other mechanisms like elaboration is that as soon as you are building real logic like in the 2nd macro above, it should most likely not be a macro but an elaborator (explained in the elaboration chapter). This means ideally we want to use macros for simple syntax to syntax translations, that a human could easily write out themselves as well but is too lazy to.
 
-= Simplifying macro declaration <simplifying-macro-declaration>
+= 6.2. Simplifying macro declaration <simplifying-macro-declaration>
 
 Now that we know the basics of what a macro is and how to register it we can take a look at slightly more automated ways to do this (in fact all of the ways about to be presented are implemented as macros themselves).
 
@@ -88,9 +88,9 @@ As you can see, `macro` is quite close to `notation` already: - it performed syn
 
 There are of course differences as well: - `notation` is limited to the `term` syntax category - `notation` cannot have arbitrary macro code on the right hand side
 
-= `Syntax` Quotations <syntax-quotations>
+= 6.3. `Syntax` Quotations <syntax-quotations>
 
-== The basics <the-basics>
+== 6.3.1. The basics <the-basics>
 
 So far we've handwaved the ``` `(foo $bar) ``` syntax to both create and match on `Syntax` objects but it's time for a full explanation since it will be essential to all non trivial things that are syntax related.
 
@@ -129,7 +129,7 @@ If we want to specify the syntax kind we wish `x` to be interpreted as we can ma
 
 So far this is only a more formal explanation of the intuitive things we've already seen in the syntax chapter and up to now in this chapter, next we'll discuss some more advanced anti-quotations.
 
-== Advanced anti-quotations <advanced-anti-quotations>
+== 6.3.2. Advanced anti-quotations <advanced-anti-quotations>
 
 For convenience we can also use anti-quotations in a way similar to format strings: ``` `($(mkIdent `c)) ``` is the same as: ``` let x := mkIdent `c; `($x) ```.
 
@@ -191,7 +191,7 @@ macro_rules
 
 In this case the `$[...],*` part is the splice. On the match side it tries to match the pattern we define inside of it repetitively (given the separator we tell it to). However unlike regular separator matching it does not give us an `Array` or `SepArray`, instead it allows us to write another splice on the right hand side that gets evaluated for each time the pattern we specified matched, with the specific values from the match per iteration.
 
-= Hygiene issues and how to solve them <hygiene-issues-and-how-to-solve-them>
+= 6.4. Hygiene issues and how to solve them <hygiene-issues-and-how-to-solve-them>
 
 If you are familiar with macro systems in other languages like C you probably know about so called macro hygiene issues already. A hygiene issue is when a macro introduces an identifier that collides with an identifier from some syntax that it is including. For example:
 
@@ -232,7 +232,7 @@ This was a lot of technical details. You do not have to understand them in order
 
 Note that this extends to _all_ names that are introduced using syntax quotations, that is if you write a macro that produces: ``` `(def foo := 1) ```, the user will not be able to access `foo` because the name will subject to hygiene. Luckily there is a way to circumvent this. You can use `mkIdent` to generate a raw identifier, for example: ``` `(def $(mkIdent `foo) := 1) ```. In this case it won't be subject to hygiene and accessible to the user.
 
-= `MonadQuotation` and `MonadRef` <monadquotation-and-monadref>
+= 6.5. `MonadQuotation` and `MonadRef` <monadquotation-and-monadref>
 
 Based on this description of the hygiene mechanism one interesting question pops up, how do we know what the current list of macro scopes actually is? After all in the macro functions that were defined above there is never any explicit passing around of the scopes happening. As is quite common in functional programming, as soon as we start having some additional state that we need to bookkeep (like the macro scopes) this is done with a monad, this is the case here as well with a slight twist.
 
@@ -285,7 +285,7 @@ macro_rules
 
 Obviously controlling the positions of errors in this way is quite important for a good user experience.
 
-= Mini project <mini-project>
+= 6.6. Mini project <mini-project>
 
 As a final mini project for this section we will re-build the arithmetic DSL from the syntax chapter in a slightly more advanced way, using a macro this time so we can actually fully integrate it into the Lean syntax.
 
@@ -309,9 +309,9 @@ macro_rules
 
 Again feel free to play around with it. If you want to build more complex things, like expressions with variables, maybe consider building an inductive type using macros instead. Once you got your arithmetic expression term as an inductive, you could then write a function that takes some form of variable assignment and evaluates the given expression for this assignment. You could also try to embed arbitrary `term`s into your arith language using some special syntax or whatever else comes to your mind.
 
-= More elaborate examples <more-elaborate-examples>
+= 6.7. More elaborate examples <more-elaborate-examples>
 
-== Binders 2.0 <binders-2-0>
+== 6.7.1. Binders 2.0 <binders-2-0>
 
 As promised in the syntax chapter here is Binders 2.0. We'll start by reintroducing our theory of sets:
 
@@ -380,6 +380,6 @@ example : ∀ x, ¬(x ∈ { y ∈ oneSet | y ≠ 1 }) := by
   contradiction
 ```
 
-= Reading further <reading-further>
+= 6.8. Reading further <reading-further>
 
 If you want to know more about macros you can read: - the API docs: TODO link - the source code: the lower parts of #link("https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean")[Init.Prelude] as you can see they are declared quite early in Lean because of their importance to building up syntax - the aforementioned #link("https://lmcs.episciences.org/9362/pdf")[Beyond Notations] paper

@@ -5,7 +5,7 @@ In this chapter, we will provide an overview of the primary steps involved in th
 
 In the next chapters, you will learn the particulars. As you read on, you might want to return to this chapter occasionally to remind yourself of how it all fits together.
 
-= Connection to compilers <connection-to-compilers>
+= 2.1. Connection to compilers <connection-to-compilers>
 
 Metaprogramming in Lean is deeply connected to the compilation steps - parsing, syntactic analysis, transformation, and code generation.
 
@@ -33,7 +33,7 @@ So, the compiler sees a string of Lean code, say `"let a := 2"`, and the followi
 
 The expression (`Expr`) is then converted into executable code during the evaluation step - we don't have to specify that in any way, the Lean compiler will handle doing so for us.
 
-= Elaboration and delaboration <elaboration-and-delaboration>
+= 2.2. Elaboration and delaboration <elaboration-and-delaboration>
 
 Elaboration is an overloaded term in Lean. For example, you might encounter the following usage of the word "elaboration", wherein the intention is _"taking a partially-specified expression and inferring what is left implicit"_:
 
@@ -55,7 +55,7 @@ There also exists a process opposite to elaboration in Lean - it's called, appro
 
 Throughout this book you will see references to the elaborator; and in the "Extra: Pretty Printing" chapter you can read about delaborators.
 
-= 3 essential commands and their syntax sugars <essential-commands-and-their-syntax-sugars>
+= 2.3. 3 essential commands and their syntax sugars <essential-commands-and-their-syntax-sugars>
 
 Now, when you're reading Lean source code, you will see 11(+?) commands specifying the *parsing*\/*elaboration*\/*evaluation* process:
 
@@ -79,7 +79,7 @@ If we were defining something other than a command, instead of `: command` we co
 
 This corresponds to our intuitive understanding of terms, commands and tactics in Lean - terms return a particular value upon execution, commands modify the environment or print something out, and tactics modify the proof state.
 
-= Order of execution: syntax rule, macro, elab <order-of-execution-syntax-rule-macro-elab>
+= 2.4. Order of execution: syntax rule, macro, elab <order-of-execution-syntax-rule-macro-elab>
 
 We have hinted at the flow of execution of these three essential commands here and there, however let's lay it out explicitly. The order of execution follows the following pseudocodey template: `syntax (macro; syntax)* elab`.
 
@@ -116,23 +116,23 @@ The process is as follows:
 
 The behaviour of syntax sugars (`elab`, `macro`, etc.) can be understood from these first principles.
 
-= Manual conversions between `Syntax`\/`Expr`\/executable-code <manual-conversions-between-syntaxexprexecutable-code>
+= 2.5. Manual conversions between `Syntax`\/`Expr`\/executable-code <manual-conversions-between-syntaxexprexecutable-code>
 
 Lean will execute the aforementioned *parsing*\/*elaboration*\/*evaluation* steps for you automatically if you use `syntax`, `macro` and `elab` commands, however, when you're writing your tactics, you will also frequently need to perform these transitions manually. You can use the following functions for that:
 
 Note how all functions that let us turn `Syntax` into `Expr` start with "elab", short for "elaboration"; and all functions that let us turn `Expr` (or `Syntax`) into `actual code` start with "eval", short for "evaluation".
 
-= Assigning meaning: macro VS elaboration? <assigning-meaning-macro-vs-elaboration>
+= 2.6. Assigning meaning: macro VS elaboration? <assigning-meaning-macro-vs-elaboration>
 
 In principle, you can do with a `macro` (almost?) anything you can do with the `elab` function. Just write what you would have in the body of your `elab` as a syntax within `macro`. However, the rule of thumb here is to only use `macro`s when the conversion is simple and truly feels elementary to the point of aliasing. As Henrik Böving puts it: "as soon as types or control flow is involved a macro is probably not reasonable anymore" (#link("https://leanprover.zulipchat.com/#narrow/stream/270676-lean4/topic/The.20line.20between.20term.20elaboration.20and.20macro/near/280951290")[Zulip thread]).
 
 So - use `macro`s for creating syntax sugars, notations, and shortcuts, and prefer `elab`s for writing out code with some programming logic, even if it's potentially implementable in a `macro`.
 
-= Additional comments <additional-comments>
+= 2.7. Additional comments <additional-comments>
 
 Finally - some notes that should clarify a few things as you read the coming chapters.
 
-== Printing Messages <printing-messages>
+== 2.7.1. Printing Messages <printing-messages>
 
 In the `#assertType` example, we used `logInfo` to make our command print something. If, instead, we just want to perform a quick debug, we can use `dbg_trace`.
 
@@ -151,6 +151,6 @@ example : True := by -- `example` is underlined in blue, outputting:
   trivial
 ```
 
-== Type correctness <type-correctness>
+== 2.7.2. Type correctness <type-correctness>
 
 Since the objects defined in the meta-level are not the ones we're most interested in proving theorems about, it can sometimes be overly tedious to prove that they are type correct. For example, we don't care about proving that a recursive function to traverse an expression is well-founded. Thus, we can use the `partial` keyword if we're convinced that our function terminates. In the worst-case scenario, our function gets stuck in a loop, causing the Lean server to crash in VSCode, but the soundness of the underlying type theory implemented in the kernel isn't affected.

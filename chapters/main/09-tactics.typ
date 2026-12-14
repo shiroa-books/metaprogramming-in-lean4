@@ -10,7 +10,7 @@ TacticM = ReaderT Context $ StateRefT State TermElabM
 
 But before demonstrating how to use `TacticM`, we shall explore macro-based tactics.
 
-= Tactics by Macro Expansion <tactics-by-macro-expansion>
+= 9.1. Tactics by Macro Expansion <tactics-by-macro-expansion>
 
 Just like many other parts of the Lean 4 infrastructure, tactics too can be declared by lightweight macro expansion.
 
@@ -26,7 +26,7 @@ example : 1 = 42 := by
   custom_sorry_macro
 ```
 
-== Implementing `trivial`: Extensible Tactics by Macro Expansion <implementing-trivial-extensible-tactics-by-macro-expansion>
+== 9.1.1. Implementing `trivial`: Extensible Tactics by Macro Expansion <implementing-trivial-extensible-tactics-by-macro-expansion>
 
 As more complex examples, we can write a tactic such as `custom_tactic`, which is initially completely unimplemented, and can be extended with more tactics. We start by simply declaring the tactic with no implementation:
 
@@ -80,7 +80,7 @@ example : 43 = 43 ∧ 42 = 42 := by
 
 In summary, we declared an extensible tactic called `custom_tactic`. It initially had no elaboration at all. We added the `rfl` as an elaboration of `custom_tactic`, which allowed it to solve the goal `42 = 42`. We then tried a harder theorem, `43 = 43 ∧ 42 = 42` which `custom_tactic` was unable to solve. We were then able to enrich `custom_tactic` to split "and" with `And.intro`, and also _recursively_ call `custom_tactic` in the two subcases.
 
-== Implementing `<;>`: Tactic Combinators by Macro Expansion <implementing-tactic-combinators-by-macro-expansion>
+== 9.1.2. Implementing `<;>`: Tactic Combinators by Macro Expansion <implementing-tactic-combinators-by-macro-expansion>
 
 Recall that in the previous section, we said that `a <;> b` meant "run `a`, and then run `b` for all goals". In fact, `<;>` itself is a tactic macro. In this section, we will implement the syntax `a and_then b` which will stand for "run `a`, and then run `b` for all goals".
 
@@ -105,9 +105,9 @@ info: theorem test_and_then : 1 = 1 ∧ 2 = 2 :=
 #print test_and_then
 ```
 
-= Exploring `TacticM` <exploring-tacticm>
+= 9.2. Exploring `TacticM` <exploring-tacticm>
 
-== The simplest tactic: `sorry` <the-simplest-tactic-sorry>
+== 9.2.1. The simplest tactic: `sorry` <the-simplest-tactic-sorry>
 
 In this section, we wish to write a tactic that fills the proof with sorry:
 
@@ -183,7 +183,7 @@ sorry
 
 And we no longer have the error `unsolved goals: ⊢ 1 = 2`.
 
-== The `custom_assump` tactic: Accessing Hypotheses <the-custom-assump-tactic-accessing-hypotheses>
+== 9.2.2. The `custom_assump` tactic: Accessing Hypotheses <the-custom-assump-tactic-accessing-hypotheses>
 
 In this section, we will learn how to access the hypotheses to prove a goal. In particular, we shall attempt to implement a tactic `custom_assump`, which looks for an exact match of the goal among the hypotheses, and solves the theorem if possible.
 
@@ -438,7 +438,7 @@ example (H1 : 1 = 1) : 2 = 2 := by
   custom_assump_2
 ```
 
-== Tweaking the context <tweaking-the-context>
+== 9.2.3. Tweaking the context <tweaking-the-context>
 
 Until now, we've only performed read-like operations with the context. But what if we want to change it? In this section we will see how to change the order of goals and how to add content to it (new hypotheses).
 
@@ -481,7 +481,7 @@ theorem test_faq_have : True := by
   trivial
 ```
 
-== "Getting" and "Setting" the list of goals <getting-and-setting-the-list-of-goals>
+== 9.2.4. "Getting" and "Setting" the list of goals <getting-and-setting-the-list-of-goals>
 
 To illustrate these, let's build a tactic that can reverse the list of goals. We can use `Lean.Elab.Tactic.getGoals` and `Lean.Elab.Tactic.setGoals`:
 
@@ -514,7 +514,7 @@ theorem test_reverse_goals : (1 = 2 ∧ 3 = 4) ∧ 5 = 6 := by
     sorry
 ```
 
-= FAQ <faq>
+= 9.3. FAQ <faq>
 
 In this section, we collect common patterns that are used during writing tactics, to make it easy to find common patterns.
 
@@ -656,7 +656,7 @@ example (b : Bool) : b = true := by
 
 A: `Lean.Meta.Tactic.*` contains low level code that uses the `Meta` monad to implement basic features such as rewriting. `Lean.Elab.Tactic.*` contains high-level code that connects the low level development in `Lean.Meta` to the tactic infrastructure and the parsing front-end.
 
-= Exercises <exercises>
+= 9.4. Exercises <exercises>
 
 + Consider the theorem `p ∧ q ↔ q ∧ p`. We could either write its proof as a proof term, or construct it using the tactics. When we are writing the proof of this theorem _as a proof term_, we're gradually filling up `_`s with certain expressions, step by step. Each such step corresponds to a tactic.
 

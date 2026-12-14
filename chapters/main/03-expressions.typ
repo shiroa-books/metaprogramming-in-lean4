@@ -51,7 +51,7 @@ You've probably noticed that you can write many Lean programs which do not have 
 
 The elaborator also fills in any implicit or typeclass instance arguments which you may have omitted from your Lean program. Thus, at the `Expr` level, constants are always applied to all their arguments, implicit or not. This is both a blessing (because you get a lot of information which is not obvious from the source code) and a curse (because when you build an `Expr`, you must supply any implicit or instance arguments yourself).
 
-= De Bruijn Indexes <de-bruijn-indexes>
+= 3.1. De Bruijn Indexes <de-bruijn-indexes>
 
 Consider the lambda expression `(λ x : ℕ => λ y : ℕ => x + y) y`. When we evaluate it naively, by replacing `x` with `y` in the body of the outer lambda, we obtain `λ y : ℕ => y + y`. But this is incorrect: the lambda is a function with two arguments that adds one argument to the other, yet the evaluated version adds its argument to itself. The root of the issue is that the name `y` is used for both the variable outside the lambdas and the variable bound by the inner lambda. Having different variables use the same name means that when we evaluate, or β-reduce, an application, we must be careful not to confuse the different variables.
 
@@ -81,7 +81,7 @@ If there are no loose `bvar`s in an expression, we say that the expression is *c
 
 If you are familiar with the standard terminology around variables, Lean's terminology may be confusing, so here's a map: Lean's "bvars" are usually called just "variables"; Lean's "loose" is usually called "free"; and Lean's "fvars" might be called "local hypotheses".
 
-= Universe Levels <universe-levels>
+= 3.2. Universe Levels <universe-levels>
 
 Some expressions involve universe levels, represented by the `Lean.Level` type. A universe level is a natural number, a universe parameter (introduced with a `universe` declaration), a universe metavariable or the maximum of two universes. They are relevant for two kinds of expressions.
 
@@ -98,9 +98,9 @@ The `.{u_1,u_2}` suffix after `List.map` means that `List.map` has two universe 
 
 In fact, whenever you use a universe-polymorphic constant, you must apply it to the correct universe arguments. This application is represented by the `List Level` argument of `Expr.const`. When we write regular Lean code, Lean infers the universes automatically, so we do not need think about them much. But when we construct `Expr`s, we must be careful to apply each universe-polymorphic constant to the right universe arguments.
 
-= Constructing Expressions <constructing-expressions>
+= 3.3. Constructing Expressions <constructing-expressions>
 
-== Constants <constants>
+== 3.3.1. Constants <constants>
 
 The simplest expressions we can construct are constants. We use the `const` constructor and give it a name and a list of universe levels. Most of our examples only involve non-universe-polymorphic constants, in which case the list is empty.
 
@@ -136,7 +136,7 @@ def z₂ := Expr.const ``zero []
 #eval z₂
 ```
 
-== Function Applications <function-applications>
+== 3.3.2. Function Applications <function-applications>
 
 The next class of expressions we consider are function applications. These can be built using the `app` constructor, with the first argument being an expression for the function and the second being an expression for the argument.
 
@@ -162,7 +162,7 @@ def sumExpr : Nat → Nat → Expr
 
 As you may have noticed, we didn't show `#eval` outputs for the two last functions. That's because the resulting expressions can grow so large that it's hard to make sense of them.
 
-== Lambda Abstractions <lambda-abstractions>
+== 3.3.3. Lambda Abstractions <lambda-abstractions>
 
 We next use the constructor `lam` to construct a simple function which takes any natural number `x` and returns `Nat.zero`. The argument `BinderInfo.default` says that `x` is an explicit argument (rather than an implicit or typeclass argument).
 
@@ -215,7 +215,7 @@ info: @List.map.{0, 0} Nat Nat (fun x => x.add (@OfNat.ofNat.{0} Nat (nat_lit 1)
 
 In the next chapter we explore the `MetaM` monad, which, among many other things, allows us to more conveniently construct and destruct larger expressions.
 
-= Exercises <exercises>
+= 3.4. Exercises <exercises>
 
 + Create expression `1 + 2` with `Expr.app`.
 + Create expression `1 + 2` with `Lean.mkAppN`.

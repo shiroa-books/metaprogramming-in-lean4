@@ -6,9 +6,9 @@ import Lean
 open Lean Meta
 ```
 
-= Expressions: Solutions <expressions-solutions>
+= 13.1. Expressions: Solutions <expressions-solutions>
 
-== 1. <section>
+== 13.1.1. 1. <section>
 
 ```lean
 def one : Expr :=
@@ -22,7 +22,7 @@ elab "one" : term => return one
 #guard one = 3
 ```
 
-== 2. <section-1>
+== 13.1.2. 2. <section-1>
 
 ```lean
 def two : Expr :=
@@ -36,7 +36,7 @@ elab "two" : term => return two
 #guard two = 3
 ```
 
-== 3. <section-2>
+== 13.1.3. 3. <section-2>
 
 ```lean
 def three : Expr :=
@@ -52,7 +52,7 @@ elab "three" : term => return three
 #guard three 6 = 7
 ```
 
-== 4. <section-3>
+== 13.1.4. 4. <section-3>
 
 ```lean
 def four : Expr :=
@@ -85,7 +85,7 @@ set_option pp.fieldNotation false in
 #guard four 666 1 2 = 668
 ```
 
-== 5. <section-4>
+== 13.1.5. 5. <section-4>
 
 ```lean
 def five :=
@@ -107,7 +107,7 @@ set_option pp.fieldNotation false in
 #guard five 4 5 = 9
 ```
 
-== 6. <section-5>
+== 13.1.6. 6. <section-5>
 
 ```lean
 def six :=
@@ -125,7 +125,7 @@ set_option pp.fieldNotation false in
 #guard six "world" = "Hello, world"
 ```
 
-== 7. <section-6>
+== 13.1.7. 7. <section-6>
 
 ```lean
 def seven : Expr :=
@@ -142,7 +142,7 @@ elab "seven" : term => return seven
 #reduce seven
 ```
 
-== 8. <section-7>
+== 13.1.8. 8. <section-7>
 
 ```lean
 def eight : Expr :=
@@ -159,7 +159,7 @@ elab "eight" : term => return eight
 #reduce eight
 ```
 
-== 9. <section-8>
+== 13.1.9. 9. <section-8>
 
 ```lean
 def nine : Expr :=
@@ -180,7 +180,7 @@ elab "nine" : term => return nine
 #reduce nine
 ```
 
-== 10. <section-9>
+== 13.1.10. 10. <section-9>
 
 ```lean
 def ten : Expr :=

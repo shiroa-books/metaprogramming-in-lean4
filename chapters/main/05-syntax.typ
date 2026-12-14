@@ -3,9 +3,9 @@
 
 This chapter is concerned with the means to declare and operate on syntax in Lean. Since there are a multitude of ways to operate on it, we will not go into great detail about this yet and postpone quite a bit of this to later chapters.
 
-= Declaring Syntax <declaring-syntax>
+= 5.1. Declaring Syntax <declaring-syntax>
 
-== Declaration helpers <declaration-helpers>
+== 5.1.1. Declaration helpers <declaration-helpers>
 
 Some readers might be familiar with the `infix` or even the `notation` commands, for those that are not here is a brief recap:
 
@@ -82,7 +82,7 @@ Lean will prefer this notation over parsing `a ~ b` as defined above and then er
 
 This is again because it is looking for the longest possible parser which in this case involves also consuming `mod` and the relation argument.
 
-== Free form syntax declarations <free-form-syntax-declarations>
+== 5.1.2. Free form syntax declarations <free-form-syntax-declarations>
 
 With the above `infix` and `notation` commands, you can get quite far with declaring ordinary mathematical syntax already. Lean does however allow you to introduce arbitrarily complex syntax as well. This is done using two main commands `syntax` and `declare_syntax_cat`. A `syntax` command allows you add a new syntax rule to an already existing so-called "syntax category". The most common syntax categories are: - `term`, this category will be discussed in detail in the elaboration chapter, for now you can think of it as "the syntax of everything that has a value" - `command`, this is the category for top-level commands like `#check`, `def` etc. - TODO: ...
 
@@ -147,7 +147,7 @@ syntax "[Bool|" boolean_expr "]" : term
 #check_failure [Bool| ⊥ AND ⊤] -- elaboration function hasn't been implemented but parsing passes
 ```
 
-== Syntax combinators <syntax-combinators>
+== 5.1.3. Syntax combinators <syntax-combinators>
 
 In order to declare more complex syntax, it is often very desirable to have some basic operations on syntax already built-in, these include:
 
@@ -211,7 +211,7 @@ syntax "binDoc(" (str ";")? binNumber ")" : term
 #check_failure binDoc("mycomment"; Z, O, Z, Z, O) -- elaboration function hasn't been implemented but parsing passes
 ```
 
-= Operating on Syntax <operating-on-syntax>
+= 5.2. Operating on Syntax <operating-on-syntax>
 
 As explained above, we will not go into detail in this chapter on how to teach Lean about the meaning you want to give your syntax. We will, however, take a look at how to write functions that operate on it. Like all things in Lean, syntax is represented by the inductive type `Lean.Syntax`, on which we can operate. It does contain quite some information, but most of what we are interested in, we can condense in the following simplified view:
 
@@ -229,7 +229,7 @@ end Playground2
 
 Lets go through the definition one constructor at a time: - `missing` is used when there is something the Lean compiler cannot parse, it is what allows Lean to have a syntax error in one part of the file but recover from it and try to understand the rest of it. This also means we pretty much don't care about this constructor. - `node` is, as the name suggests, a node in the syntax tree. It has a so called `kind : SyntaxNodeKind` where `SyntaxNodeKind` is just a `Lean.Name`. Basically, each of our `syntax` declarations receives an automatically generated `SyntaxNodeKind` (we can also explicitly specify the name with `syntax (name := foo) ... : cat`) so we can tell Lean "this function is responsible for processing this specific syntax construct". Furthermore, like all nodes in a tree, it has children, in this case in the form of an `Array Syntax`. - `atom` represents (with the exception of one) every syntax object that is at the bottom of the hierarchy. For example, our operators `⊕` and `LXOR` from above will be represented as atoms. - `ident` is the mentioned exception to this rule. The difference between `ident` and `atom` is also quite obvious: an identifier has a `Lean.Name` instead of a `String` that represents it. Why a `Lean.Name` is not just a `String` is related to a concept called macro hygiene that will be discussed in detail in the macro chapter. For now, you can consider them basically equivalent.
 
-== Constructing new `Syntax` <constructing-new-syntax>
+== 5.2.1. Constructing new `Syntax` <constructing-new-syntax>
 
 Now that we know how syntax is represented in Lean, we could of course write programs that generate all of these inductive trees by hand, which would be incredibly tedious and is something we most definitely want to avoid. Luckily for us there is quite an extensive API hidden inside the `Lean.Syntax` namespace we can explore:
 
@@ -265,7 +265,7 @@ The interesting functions for creating `Syntax` are the `Syntax.mk*` ones that a
 
 If you don't like this way of creating `Syntax` at all you are not alone. However, there are a few things involved with the machinery of doing this in a pretty and correct (the machinery is mostly about the correct part) way which will be explained in the macro chapter.
 
-== Matching on `Syntax` <matching-on-syntax>
+== 5.2.2. Matching on `Syntax` <matching-on-syntax>
 
 Just like constructing `Syntax` is an important topic, especially with macros, matching on syntax is equally (or in fact even more) interesting. Luckily we don't have to match on the inductive type itself either: we can instead use so-called "syntax patterns". They are quite simple, their syntax is just ``` `(the syntax I want to match on) ```. Let's see one in action:
 
@@ -318,7 +318,7 @@ def isAdd : Syntax → Option (Syntax × Syntax)
   isAdd stx == none
 ```
 
-== Typed Syntax <typed-syntax>
+== 5.2.3. Typed Syntax <typed-syntax>
 
 Note that `x` and `y` in this example are of type ``` TSyntax `term ```, not `Syntax`. Even though we are pattern matching on `Syntax` which, as we can see in the constructors, is purely composed of types that are not `TSyntax`, so what is going on? Basically the ``` `() ``` Syntax is smart enough to figure out the most general syntax category the syntax we are matching might be coming from (in this case `term`). It will then use the typed syntax type `TSyntax` which is parameterized by the `Name` of the syntax category it came from. This is not only more convenient for the programmer to see what is going on, it also has other benefits. For example, if we limit the syntax category to just `num` in the next example Lean will allow us to call `getNat` on the resulting ``` TSyntax `num ``` directly without pattern matching or the option to panic:
 
@@ -343,7 +343,7 @@ If you want to access the `Syntax` behind a `TSyntax` you can do this using `TSy
 
 One last important note about the matching on syntax: In this basic form it only works on syntax from the `term` category. If you want to use it to match on your own syntax categories you will have to use ``` `(category| ...) ```.
 
-== Mini Project <mini-project>
+== 5.2.4. Mini Project <mini-project>
 
 As a final mini project for this chapter we will declare the syntax of a mini arithmetic expression language and a function of type `Syntax → Nat` to evaluate it. We will see more about some of the concepts presented below in future chapters.
 
@@ -375,9 +375,9 @@ def test : Elab.TermElabM Nat := do
 
 Feel free to play around with this example and extend it in whatever way you want to. The next chapters will mostly be about functions that operate on `Syntax` in some way.
 
-= More elaborate examples <more-elaborate-examples>
+= 5.3. More elaborate examples <more-elaborate-examples>
 
-== Using type classes for notations <using-type-classes-for-notations>
+== 5.3.1. Using type classes for notations <using-type-classes-for-notations>
 
 We can use type classes in order to add notation that is extensible via the type instead of the syntax system, this is for example how `+` using the typeclasses `HAdd` and `Add` and other common operators in Lean are generically defined.
 
@@ -420,7 +420,7 @@ example : ∀ (X : Set α), Set.empty ⊆ X := by
   exact False.elim h -- empty set has no members
 ```
 
-== Binders <binders>
+== 5.3.2. Binders <binders>
 
 Because declaring syntax that uses variable binders used to be a rather unintuitive thing to do in Lean 3, we'll take a brief look at how naturally this can be done in Lean 4.
 
@@ -452,7 +452,7 @@ This intuitive notation will indeed deal with what we could throw at it in the w
 
 As to how one might extend this notation to allow more set-theoretic things such as `{x ∈ X | p x}` and leave out the parentheses around the bound variables, we refer the reader to the macro chapter.
 
-= Exercises <exercises>
+= 5.4. Exercises <exercises>
 
 + Create an "urgent minus 💀" notation such that `5 * 8 💀 4` returns `20`, and `8 💀 6 💀 1` returns `1`.
 
