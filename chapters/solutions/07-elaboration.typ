@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Elaboration", is-chapter: true)
+#show: book-page.with(title: "16. Elaboration", is-chapter: true)
 
 ```lean
 import Lean

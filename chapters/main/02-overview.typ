@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Overview", is-chapter: true)
+#show: book-page.with(title: "2. Overview", is-chapter: true)
 
 In this chapter, we will provide an overview of the primary steps involved in the Lean compilation process, including parsing, elaboration, and evaluation. As alluded to in the introduction, metaprogramming in Lean involves plunging into the heart of this process. We will explore the fundamental objects involved, `Expr` and `Syntax`, learn what they signify, and discover how one can be turned into another (and back!).
 

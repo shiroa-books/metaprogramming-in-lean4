@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Embedding DSLs By Elaboration", is-chapter: true)
+#show: book-page.with(title: "8. Embedding DSLs By Elaboration", is-chapter: true)
 
 In this chapter we will learn how to use elaboration to build a DSL. We will not explore the full power of `MetaM`, and simply gesture at how to get access to this low-level machinery.
 

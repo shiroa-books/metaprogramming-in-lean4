@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Macros", is-chapter: true)
+#show: book-page.with(title: "6. Macros", is-chapter: true)
 
 = What is a macro <what-is-a-macro>
 

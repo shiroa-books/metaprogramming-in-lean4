@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "MetaM", is-chapter: true)
+#show: book-page.with(title: "4. MetaM", is-chapter: true)
 
 The Lean 4 metaprogramming API is organised around a small zoo of monads. The four main ones are:
 

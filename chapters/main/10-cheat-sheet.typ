@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Lean4 Cheat-sheet", is-chapter: true)
+#show: book-page.with(title: "10. Lean4 Cheat-sheet", is-chapter: true)
 
 = Extracting information <extracting-information>
 

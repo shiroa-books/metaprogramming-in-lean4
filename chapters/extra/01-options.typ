@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Options", is-chapter: true)
+#show: book-page.with(title: "11. Options", is-chapter: true)
 
 Options are a way to communicate some special configuration to both your meta programs and the Lean compiler itself. Basically it's just a #link("https://github.com/leanprover/lean4/blob/master/src/Lean/Data/KVMap.lean")[`KVMap`] which is a simple map from `Name` to a `Lean.DataValue`. Right now there are 6 kinds of data values: - `String` - `Bool` - `Name` - `Nat` - `Int` - `Syntax`
 

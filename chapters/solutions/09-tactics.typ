@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Tactics", is-chapter: true)
+#show: book-page.with(title: "17. Tactics", is-chapter: true)
 
 ```lean
 import Lean.Elab.Tactic

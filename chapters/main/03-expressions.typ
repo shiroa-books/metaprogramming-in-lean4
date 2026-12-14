@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Expressions", is-chapter: true)
+#show: book-page.with(title: "3. Expressions", is-chapter: true)
 
 Expressions (terms of type `Expr`) are an abstract syntax tree for Lean programs. This means that each term which can be written in Lean has a corresponding `Expr`. For example, the application `f e` is represented by the expression `Expr.app ⟦f⟧ ⟦e⟧`, where `⟦f⟧` is a representation of `f` and `⟦e⟧` a representation of `e`. Similarly, the term `Nat` is represented by the expression ``` Expr.const `Nat [] ```. (The backtick and empty list are discussed below.)
 

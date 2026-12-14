@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Tactics", is-chapter: true)
+#show: book-page.with(title: "9. Tactics", is-chapter: true)
 
 Tactics are Lean programs that manipulate a custom state. All tactics are, in the end, of type `TacticM Unit`. This has the type:
 

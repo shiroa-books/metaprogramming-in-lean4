@@ -1,5 +1,5 @@
 #import "/book.typ": book-page, cross-link, lean-output, example-file, callout
-#show: book-page.with(title: "Introduction", is-chapter: true)
+#show: book-page.with(title: "1. Introduction", is-chapter: true)
 
 = What's the goal of this book? <whats-the-goal-of-this-book>
 
